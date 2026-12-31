@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <link rel="manifest" href="/bastiao/manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/bastiao/icones/apple-touch-icon.png?v=2" />
+    <meta name="theme-color" content="#4a301d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Bastião</title>
+    <script type="module" crossorigin src="/bastiao/assets/index-B0-Tx9W5.js"></script>
+    <link rel="stylesheet" crossorigin href="/bastiao/assets/index-saVsNLcY.css">
+  </head>
+  <body>
+    <main class="jogo" data-aba="melhorias">
+      <section class="campo" id="campo">
+        <!-- O 3D entra aqui; o HUD fica por cima -->
+        <header class="hud">
+          <button type="button" class="avatar" id="avatar" aria-label="Perfil"><img id="avatar-img" alt="" draggable="false"></button>
+          <div class="moedas">
+            <div class="ouro cristais" aria-label="Cristais"><span class="cristal" aria-hidden="true"></span><strong id="cristais">0</strong></div>
+            <div class="ouro onix-hud" aria-label="Ônix"><span class="onix" aria-hidden="true"></span><strong id="onix-topo">100</strong></div>
+            <div class="ouro" aria-label="Ouro"><span class="moeda" aria-hidden="true"></span><strong id="ouro">0</strong></div>
+          </div>
+          <button type="button" class="etapa-botao" id="etapa-botao" aria-haspopup="dialog"><span class="etapa" id="etapa">1-1</span></button>
+          <p class="etapa-onda" id="etapa-onda">Onda 1/4</p>
+          <p class="chefe" id="chefe" hidden></p>
+          <button type="button" class="desafiar" id="desafiar" hidden>Desafiar o chefe</button>
+        </header>
+        <p class="aviso" id="aviso" hidden></p>
+        <div class="castelo-subiu" id="castelo-subiu" role="status" hidden>
+          <p class="castelo-subiu-titulo">Castelo subiu de nível</p>
+          <p class="castelo-subiu-nome" id="castelo-nome"></p>
+        </div>
+        <div class="habilidades" id="habilidades"></div>
+      </section>
+
+      <section class="painel" data-painel="melhorias">
+        <div class="loja-abas melhorias-abas" id="melhorias-abas" role="tablist" aria-label="Melhorias">
+          <button type="button" role="tab" data-secao="ouro" aria-selected="true">Melhorias</button>
+          <button type="button" role="tab" data-secao="extra" aria-selected="false">Poder extra</button>
+        </div>
+        <div class="multiplo" id="multiplo" role="radiogroup" aria-label="Quantidade por compra">
+          <button type="button" role="radio" data-mult="1" aria-checked="true">1x</button>
+          <button type="button" role="radio" data-mult="10" aria-checked="false">10x</button>
+          <button type="button" role="radio" data-mult="max" aria-checked="false">Máx</button>
+        </div>
+        <div class="melhorias" id="melhorias"></div>
+        <div class="melhorias" id="extras" hidden>
+          <div class="onix-topo"><p>Bônus permanentes. Cada chefe vencido pela primeira vez dá <span id="onix-chefe"></span> ônix.</p><p class="onix-saldo" aria-label="Ônix"><span class="onix" aria-hidden="true"></span><strong id="onix">0</strong></p></div>
+          <div class="melhorias" id="extras-lista"></div>
+        </div>
+      </section>
+
+      <section class="painel" data-painel="guarnicao" hidden>
+        <div class="painel-topo"><h2>Guarnição</h2><p id="forca"></p><p id="poderes-limite" hidden>Até 4 na barra</p></div>
+        <div class="loja-abas" id="guarnicao-abas" role="tablist" aria-label="Guarnição">
+          <button type="button" role="tab" data-parte="herois" aria-selected="true">Heróis</button>
+          <button type="button" role="tab" data-parte="poderes" aria-selected="false">Poderes</button>
+        </div>
+        <div class="guarnicao-parte" data-parte="herois">
+          <div class="lugares" id="lugares" role="radiogroup" aria-label="Lugar nas torres"></div>
+          <article class="ficha" id="ficha"></article>
+          <p class="escolha" id="escolha"></p>
+          <div class="elenco" id="elenco"></div>
+        </div>
+        <div class="guarnicao-parte" data-parte="poderes" hidden>
+          <p class="grupo-titulo equipado-titulo">Equipados</p>
+          <div class="vagas vagas-poder" id="vagas-poder" aria-label="Poderes na barra da arena"></div>
+          <article class="poder-detalhe" id="poder-detalhe" aria-live="polite"></article>
+          <div class="elenco colecao" id="colecao-poder"></div>
+        </div>
+      </section>
+
+      <section class="painel" data-painel="reliquias" hidden>
+        <div class="painel-topo"><h2>Relíquias</h2><p id="bonus-total"></p></div>
+        <div class="vagas" id="vagas" role="radiogroup" aria-label="Vagas de amuleto"></div>
+        <p class="escolha" id="escolha-amuleto"></p>
+        <div class="elenco colecao" id="colecao"></div>
+      </section>
+
+      <section class="painel" data-painel="loja" hidden>
+        <div class="painel-topo"><h2>Loja</h2><p class="loja-cristais" aria-label="Cristais"><span class="cristal" aria-hidden="true"></span><strong id="cristais-loja">0</strong></p></div>
+        <div class="diario" id="diario">
+          <span class="cristal diario-cristal" aria-hidden="true"></span>
+          <div class="diario-texto"><p class="diario-titulo">Presente do dia</p><p class="diario-sub" id="diario-sub">+10 cristais</p></div>
+          <button type="button" class="diario-botao" id="diario-botao">Resgatar</button>
+        </div>
+        <div class="vitrine" id="vitrine-rosa">
+          <div class="banner banner-castelo">
+            <img class="banner-castelo-arte" src="/bastiao/cenario/castelo-rosa.webp" alt="" draggable="false">
+            <div class="banner-texto">
+              <p class="banner-sobre">Castelo e arena lendários</p>
+              <h2>Castelo das Rosas</h2>
+              <p class="banner-estrelas" aria-label="5 estrelas">★★★★★<span id="vitrine-sub"></span></p>
+            </div>
+            <button type="button" class="botao-ouro vitrine-botao" id="vitrine-botao"></button>
+          </div>
+        </div>
+        <div class="loja-abas" id="loja-abas" role="tablist" aria-label="Banners">
+          <button type="button" role="tab" data-banner="herois" aria-selected="true">Heróis</button>
+          <button type="button" role="tab" data-banner="amuletos" aria-selected="false">Amuletos</button>
+          <button type="button" role="tab" data-banner="poderes" aria-selected="false">Poderes</button>
+        </div>
+        <div class="banner" id="banner">
+          <img id="banner-img" src="/bastiao/loja/banner-bruxa.webp" alt="" draggable="false">
+          <div class="banner-texto">
+            <p class="banner-sobre" id="banner-sobre">Dama da Praga Sombria</p>
+            <h2 id="banner-titulo">Alicce</h2>
+            <p class="banner-estrelas" aria-label="5 estrelas">★★★★★<span id="banner-chance">0,5%</span></p>
+          </div>
+          <button type="button" class="banner-chances" id="ver-chances">Chances</button>
+        </div>
+        <div class="tambem">
+          <p class="tambem-titulo">Também podem vir</p>
+          <div class="tambem-lista" id="tambem-lista"></div>
+          <p class="tambem-regra" id="tambem-regra"></p>
+        </div>
+        <div class="convocar">
+          <button type="button" class="botao-convocar" data-giros="1"><span>Convocar 1×</span><span class="preco"><span class="cristal" aria-hidden="true"></span><span data-preco="1"></span></span></button>
+          <button type="button" class="botao-convocar is-dez" data-giros="10"><span>Convocar 10×</span><span class="preco"><span class="cristal" aria-hidden="true"></span><span data-preco="10"></span></span></button>
+        </div>
+        <p class="garantia" id="garantia"></p>
+        <p class="loja-dica">Os três banners usam os mesmos cristais. Cristais vêm de cada onda vencida (+1) e de cada chefe (+10)</p>
+        <form class="resgate" id="resgate" autocomplete="off">
+          <label class="resgate-titulo" for="resgate-codigo">Código de resgate</label>
+          <div class="resgate-linha">
+            <input class="resgate-campo" id="resgate-codigo" name="codigo" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="Digite o código">
+            <button type="submit" class="resgate-botao">Resgatar</button>
+          </div>
+          <p class="resgate-msg" id="resgate-msg" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+
+      <nav class="abas" id="abas" aria-label="Seções">
+        <button type="button" class="aba" data-aba="melhorias" aria-current="page"><span class="aba-icone" aria-hidden="true"><span class="aba-arte" style="--arte: url(/bastiao/abas/melhorias.webp?v=2)"></span></span>Melhorias</button>
+        <button type="button" class="aba" data-aba="guarnicao"><span class="aba-icone" aria-hidden="true"><span class="aba-arte" style="--arte: url(/bastiao/abas/guarnicao.webp?v=2)"></span></span>Guarnição</button>
+        <button type="button" class="aba" data-aba="reliquias"><span class="aba-icone" aria-hidden="true"><span class="aba-arte" style="--arte: url(/bastiao/abas/reliquias.webp?v=2)"></span></span>Relíquias</button>
+        <button type="button" class="aba" data-aba="loja"><span class="aba-icone" aria-hidden="true"><span class="aba-arte" style="--arte: url(/bastiao/abas/loja.webp?v=2)"></span></span>Loja</button>
+      </nav>
+    </main>
+
+    <div class="modal" id="ausencia" hidden>
+      <section class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="ausencia-titulo">
+        <h2 id="ausencia-titulo">Enquanto você esteve fora</h2>
+        <p id="ausencia-texto"></p>
+        <button type="button" class="botao-ouro" id="ausencia-ok">Coletar</button>
+      </section>
+    </div>
+
+    <!-- Carta grande: abre ao virar um herói; vários ficam empilhados e passam a cada toque -->
+    <div class="carta-grande" id="carta-grande" hidden>
+      <div class="carta-grande-pilha" id="carta-grande-pilha"></div>
+      <p class="carta-grande-dica" id="carta-grande-dica"></p>
+    </div>
+    <div class="modal" id="resultado" hidden>
+      <section class="resultado" role="dialog" aria-modal="true" aria-labelledby="resultado-titulo">
+        <h2 id="resultado-titulo">Convocação</h2>
+        <div class="premios" id="premios"></div>
+        <div class="resultado-acoes">
+          <button type="button" class="botao-ouro resultado-virar" id="resultado-virar">Virar todas</button>
+          <button type="button" class="botao-secundario" id="resultado-ok">Continuar</button>
+          <button type="button" class="botao-ouro" id="resultado-mais"></button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Troca de poder com a barra cheia: o poder novo em cima e os equipados embaixo; tocar num deles faz a troca -->
+    <div class="troca" id="troca-poder" hidden>
+      <div class="troca-moldura"><img class="troca-novo" id="troca-img" src="" alt="" draggable="false"></div>
+      <svg class="troca-seta" viewBox="0 0 48 40" aria-hidden="true"><path d="M24 0 V14 M8 12 L24 26 L40 12 M8 24 L24 38 L40 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p class="troca-dica" id="troca-dica">Toque no poder que vai sair</p>
+      <div class="troca-vagas" id="troca-vagas"></div>
+      <button type="button" class="troca-fechar" id="troca-fechar" aria-label="Cancelar"><span>×</span></button>
+    </div>
+
+    <!-- Perfil: foto e nome, a grade da aba (Avatar, Castelo ou Arena) e o Aplicar -->
+    <div class="perfil" id="perfil" hidden>
+      <section class="perfil-caixa" role="dialog" aria-modal="true" aria-label="Perfil">
+        <div class="perfil-cabeca">
+          <span class="perfil-foto-moldura"><img id="perfil-foto-img" alt="" draggable="false"></span>
+          <div class="perfil-id">
+            <label class="perfil-nome"><input id="perfil-nome" type="text" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Seu nome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></label>
+            <p class="perfil-recorde" id="perfil-recorde"></p>
+          </div>
+        </div>
+        <div class="perfil-grade" id="perfil-grade" role="radiogroup"></div>
+        <div class="perfil-abas" id="perfil-abas" role="tablist" aria-label="O que trocar">
+          <button type="button" role="tab" data-perfil-aba="avatar" aria-selected="true">Avatar</button>
+          <button type="button" role="tab" data-perfil-aba="castelo" aria-selected="false">Castelo</button>
+          <button type="button" role="tab" data-perfil-aba="arena" aria-selected="false">Arena</button>
+        </div>
+        <p class="perfil-dica" id="perfil-dica" role="status" aria-live="polite" hidden></p>
+        <button type="button" class="botao-ouro perfil-aplicar" id="perfil-aplicar">Aplicar</button>
+      </section>
+      <button type="button" class="troca-fechar" id="perfil-fechar" aria-label="Fechar o Perfil"><span>×</span></button>
+    </div>
+
+    <!-- Detalhe de um prêmio da loja: o que ele faz -->
+    <div class="modal" id="detalhe" hidden>
+      <section class="modal-caixa detalhe" role="dialog" aria-modal="true" aria-labelledby="detalhe-nome">
+        <img class="detalhe-carta" id="detalhe-carta" src="" alt="" draggable="false">
+        <div class="detalhe-corpo">
+          <h2 id="detalhe-nome"></h2>
+          <p class="detalhe-estrelas" id="detalhe-estrelas"></p>
+          <p class="detalhe-tipo" id="detalhe-tipo"></p>
+        </div>
+        <dl class="detalhe-lista" id="detalhe-lista"></dl>
+        <button type="button" class="botao-ouro" id="detalhe-ok">Fechar</button>
+      </section>
+    </div>
+
+    <!-- Detalhe do Castelo das Rosas: o castelo em cima da arena, como fica no jogo, e o que vem na compra -->
+    <div class="modal" id="detalhe-castelo" hidden>
+      <section class="modal-caixa detalhe-castelo" role="dialog" aria-modal="true" aria-labelledby="castelo-detalhe-nome">
+        <div class="castelo-previa" aria-hidden="true">
+          <img class="castelo-previa-arena" src="/bastiao/cenario/arena-rosa-primavera.jpg" alt="" draggable="false">
+          <img class="castelo-previa-castelo" src="/bastiao/cenario/castelo-rosa.webp" alt="" draggable="false">
+        </div>
+        <div class="detalhe-corpo">
+          <h2 id="castelo-detalhe-nome">Castelo das Rosas</h2>
+          <p class="detalhe-estrelas estrelas-5">★★★★★</p>
+          <p class="detalhe-tipo">Castelo e arena lendários</p>
+        </div>
+        <p class="castelo-lore">Dizem que, antes da primeira guerra, uma rainha plantou uma única rosa no alto da colina e jurou que ela nunca murcharia enquanto alguém defendesse aquele chão. A rosa cresceu, subiu pelas pedras e virou muralha. Seus cristais guardam a luz do último pôr do sol de paz, e as roseiras florescem mais forte a cada inimigo que cai diante dos portões.</p>
+        <dl class="detalhe-lista castelo-itens">
+          <div><dt>O castelo</dt><dd>Mármore claro beijado de rosa, ameias com filetes de ouro e corações de cristal que brilham à noite. As roseiras abraçam as torres como se protegessem quem está lá em cima</dd></div>
+          <div><dt>A arena</dt><dd>Onde a rosa toca o chão, o calçamento se enche de corações e as cerejeiras soltam pétalas sem parar. Em cada estação a Arena das Rosas desperta no lugar da arena comum: floresce na primavera, se aquece no verão, se doura no outono e guarda as rosas sob a neve no inverno</dd></div>
+          <div><dt>O juramento</dt><dd>No Perfil, escolha o castelo e as arenas separadamente, quando quiser. Mesmo fora de uso, ele continua crescendo com você</dd></div>
+        </dl>
+        <div class="detalhe-castelo-acoes">
+          <button type="button" class="botao-secundario" id="castelo-detalhe-ok">Fechar</button>
+          <button type="button" class="botao-ouro vitrine-botao" id="castelo-detalhe-botao"></button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Troca de capítulo e fase: abre ao tocar no número do topo -->
+    <div class="modal" id="fases" hidden>
+      <section class="modal-caixa" role="dialog" aria-modal="true" aria-label="Escolher capítulo e fase">
+        <div class="fases-topo">
+          <button type="button" class="fases-seta" id="fases-antes" aria-label="Capítulo anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div aria-live="polite"><h2 id="fases-capitulo"></h2><p id="fases-estacao"></p></div>
+          <button type="button" class="fases-seta" id="fases-depois" aria-label="Próximo capítulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="fases-grade" id="fases-grade"></div>
+        <p class="fases-dica">A fase escolhida começa na onda 1. Em fases já vencidas, o chefe dá 1 cristal.</p>
+        <button type="button" class="botao-ouro" id="fases-ok">Fechar</button>
+      </section>
+    </div>
+
+    <div class="modal" id="chances" hidden>
+      <section class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="chances-titulo">
+        <h2 id="chances-titulo">Chances por convocação</h2>
+        <ul class="lista-chances" id="lista-chances"></ul>
+        <p id="chances-texto"></p>
+        <button type="button" class="botao-ouro" id="chances-ok">Fechar</button>
+      </section>
+    </div>
+
+  </body>
+</html>
